@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Storyboard Studio — 3D 프리비즈 &amp; 콘티</title>
+<meta name="description" content="3D 프리비즈, 샷 스펙, AI 프롬프트, 콘티 표를 한 화면에서. 브라우저에서 바로 쓰는 스토리보드 스튜디오." />
+<meta name="theme-color" content="#0a0a0c" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0c'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23e8a33d' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23e8a33d'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brandmark">SS</span>
+    <span class="brandsub">STORYBOARD<br>STUDIO</span>
+  </div>
+  <div class="proj-name">
+    <span class="badge-sample" id="sampleBadge" hidden title="기본 탑재 예시 프로젝트입니다">예시</span>
+    <input id="projectName" class="proj-input" value="Camera Study — 9s" aria-label="프로젝트 이름" spellcheck="false" />
+  </div>
+  <div class="top-actions">
+    <button id="btnNew" class="btn ghost">새 프로젝트</button>
+    <button id="btnImport" class="btn ghost">불러오기</button>
+    <button id="btnExport" class="btn ghost">JSON</button>
+    <button id="btnHelp" class="btn ghost" title="사용법">?</button>
+    <button id="btnPrint" class="btn accent">인쇄 / PDF</button>
+  </div>
+</header>
+
+<div class="app" id="app" data-tab="3d">
+
+  <aside class="pane tools" id="paneTools">
+    <div class="pane-scroll">
+
+      <section class="group">
+        <h3>카메라 <span class="hint">CAMERA</span></h3>
+        <div class="lens-row" id="lensRow"></div>
+        <div class="slider">
+          <label for="rHeight">높이 <b id="vHeight">1.45 m</b></label>
+          <input id="rHeight" type="range" min="0.1" max="8" step="0.01" value="1.45" />
+        </div>
+        <div class="slider">
+          <label for="rTarget">조준 높이 <b id="vTarget">1.30 m</b></label>
+          <input id="rTarget" type="range" min="0" max="3" step="0.01" value="1.3" />
+        </div>
+        <div class="slider">
+          <label for="rDist">거리 <b id="vDist">3.30 m</b></label>
+          <input id="rDist" type="range" min="0.25" max="20" step="0.01" value="3.3" />
+        </div>
+        <div class="slider">
+          <label for="rAz">방위 <b id="vAz">18°</b></label>
+          <input id="rAz" type="range" min="0" max="360" step="1" value="18" />
+        </div>
+        <div class="slider">
+          <label for="rRoll">롤 <b id="vRoll">0°</b></label>
+          <input id="rRoll" type="range" min="-30" max="30" step="0.5" value="0" />
+        </div>
+        <div class="readout" id="camReadout">—</div>
+      </section>
+
+      <section class="group">
+        <h3>조명 <span class="hint">LIGHT</span></h3>
+        <div class="slider">
+          <label for="rKeyAngle">키 각도 <b id="vKeyAngle">-35°</b></label>
+          <input id="rKeyAngle" type="range" min="-180" max="180" step="1" value="-35" />
+        </div>
+        <div class="slider">
+          <label for="rKeyHeight">키 고도 <b id="vKeyHeight">42°</b></label>
+          <input id="rKeyHeight" type="range" min="0" max="88" step="1" value="42" />
+        </div>
+        <div class="slider">
+          <label for="rKeyInt">세기 <b id="vKeyInt">3.0</b></label>
+          <input id="rKeyInt" type="range" min="0" max="8" step="0.05" value="3" />
+        </div>
+        <div class="slider">
+          <label for="rRim">림 <b id="vRim">1.15</b></label>
+          <input id="rRim" type="range" min="0" max="5" step="0.05" value="1.15" />
+        </div>
+        <div class="slider">
+          <label for="rAmb">앰비언트 <b id="vAmb">0.32</b></label>
+          <input id="rAmb" type="range" min="0" max="2" step="0.01" value="0.32" />
+        </div>
+        <div class="row-inline">
+          <label class="mini">키 색 <input id="cKeyColor" type="color" value="#fff2df" /></label>
+          <label class="mini">배경 <input id="cBg" type="color" value="#000000" /></label>
+        </div>
+        <div class="swatches" id="bgSwatches">
+          <button data-bg="#000000" style="--c:#000000" title="동굴 블랙"></button>
+          <button data-bg="#0d0d10" style="--c:#0d0d10" title="딥 블랙"></button>
+          <button data-bg="#1b1b1f" style="--c:#1b1b1f" title="스튜디오 그레이"></button>
+          <button data-bg="#2a2a2f" style="--c:#2a2a2f" title="라이트 그레이"></button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h3>오브젝트 <span class="hint">OBJECTS</span></h3>
+        <div class="addrow">
+          <button class="btn ghost xs" data-add="mannequin">+ 인물</button>
+          <button class="btn ghost xs" data-add="device">+ 소품</button>
+          <button class="btn ghost xs" data-add="mirror">+ 거울</button>
+          <button class="btn ghost xs" data-add="pedestal">+ 받침</button>
+          <button class="btn ghost xs" data-add="pillar">+ 기둥</button>
+        </div>
+        <div class="inspector" id="objInspector">
+          <div class="empty">스테이지에서 오브젝트를 탭하세요</div>
+        </div>
+      </section>
+
+      <section class="group mobile-only">
+        <h3>프로젝트 <span class="hint">PROJECT</span></h3>
+        <div class="addrow">
+          <button class="btn ghost xs" id="mNew">새 프로젝트</button>
+          <button class="btn ghost xs" id="mImport">JSON 불러오기</button>
+          <button class="btn ghost xs" id="mExport">JSON 내보내기</button>
+        </div>
+      </section>
+
+      <p class="tip">드래그: 회전 · 세로 드래그: 높이 · 휠/핀치: 줌<br>오브젝트를 직접 끌어 옮길 수 있습니다.</p>
+    </div>
+  </aside>
+
+  <main class="pane main">
+    <div class="viewtabs">
+      <button data-view="3d" class="active">3D 뷰</button>
+      <button data-view="plan">평면도</button>
+      <button data-view="prompt">프롬프트</button>
+      <div class="spacer"></div>
+      <div class="hud" id="hud"></div>
+    </div>
+
+    <section class="view view-3d active" id="view3d">
+      <div class="stage" id="stage">
+        <div class="viewport" id="viewport">
+          <canvas id="gl"></canvas>
+          <canvas id="guides" class="guides"></canvas>
+          <canvas id="overlay" class="overlay"></canvas>
+          <div class="vp-badge" id="vpBadge">9:16 · 1080×1920</div>
+        </div>
+      </div>
+
+      <div class="shootbar">
+        <div class="row">
+          <span class="rowlabel">RENDER</span>
+          <div class="modeseg" id="modeSeg" role="group" aria-label="렌더 모드">
+            <button type="button" data-mode="real" class="on" title="3D 실사 프리비즈">3D 실사</button>
+            <button type="button" data-mode="sketch" title="흑백 연필·펜 스케치 (카메라·구도 고정)">✏️ 스케치</button>
+          </div>
+          <span class="modehint" id="modeHint">실사 · 카메라·좌표 고정, 렌더 스타일만 전환</span>
+        </div>
+        <div class="row">
+          <span class="rowlabel">SHOT</span>
+          <div class="chips" id="shotChips"></div>
+        </div>
+        <div class="row wrap">
+          <span class="rowlabel">SET</span>
+          <div class="chips" id="aspectChips">
+            <button class="chip on" data-aspect="9:16">9:16</button>
+            <button class="chip" data-aspect="16:9">16:9</button>
+          </div>
+          <label class="switch"><input type="checkbox" id="cbGuides" checked /> 가이드</label>
+          <label class="switch"><input type="checkbox" id="cbSafe" checked /> 세이프존</label>
+          <label class="switch"><input type="checkbox" id="cbGrid" checked /> 그리드</label>
+          <label class="switch"><input type="checkbox" id="cbHideHelpers" checked /> 기둥 숨김</label>
+        </div>
+        <div class="row wrap">
+          <span class="rowlabel">CONTI</span>
+          <div class="chips" id="motionChips"></div>
+          <label class="switch"><input type="checkbox" id="cbArrows" checked /> 동선</label>
+          <label class="switch" title="화면을 끌어 화살표 위치·방향·크기를 조절합니다"><input type="checkbox" id="cbArrowEdit" /> 편집</label>
+          <button class="btn ghost xs" id="btnArrowDel" disabled>선택 삭제</button>
+          <label class="switch"><input type="checkbox" id="cbPanel" checked /> 콘티 틀</label>
+        </div>
+        <div class="row wrap caprow">
+          <span class="rowlabel">CAPTURE</span>
+          <button class="btn ghost sm" id="btnAiPng" title="레터·화살표·가이드가 없는 순수 이미지 (AI 레퍼런스용)">⬇ AI용 PNG</button>
+          <button class="btn accent sm" id="btnContiPng" title="SC | PANEL 틀·동선 화살표·세이프존이 합성된 콘티 패널">⬇ 콘티 PNG</button>
+          <span class="cap-hint">AI용 = 글자·화살표 없는 순수 이미지 · 콘티 = 틀·화살표 포함</span>
+        </div>
+      </div>
+
+      <div class="filmstrip" id="filmstrip"></div>
+    </section>
+
+    <section class="view view-plan" id="viewPlan">
+      <div class="plan-wrap"><canvas id="planCanvas"></canvas></div>
+      <div class="plan-legend">
+        <span><i style="background:#e8a33d"></i>인물</span>
+        <span><i style="background:#ffd479"></i>소품</span>
+        <span><i style="background:#8ab4ff"></i>거울</span>
+        <span><i style="background:#b9b4ad"></i>받침</span>
+        <span><i style="background:#6f7480"></i>기둥</span>
+      </div>
+    </section>
+
+    <section class="view view-prompt" id="viewPrompt">
+      <div class="prompt-head">
+        <div>
+          <h2>AI 프롬프트</h2>
+          <p>지금 카메라·세트 상태에서 10항목 표준 영문 프롬프트를 실시간 생성합니다.</p>
+        </div>
+        <div class="prompt-actions">
+          <label class="switch"><input type="checkbox" id="cbPromptSet" checked /> 세트 포함</label>
+          <label class="switch"><input type="checkbox" id="cbPromptNeg" checked /> 네거티브</label>
+          <button class="btn accent" id="btnCopyPrompt">복사</button>
+        </div>
+      </div>
+      <pre class="prompt-body" id="promptBody"></pre>
+      <p class="prompt-note">Seedance · Dreamina 등 영상 툴에는 <b>정지 프레임 키프레임</b>으로, Midjourney·Flux에는 <code>--ar</code>까지 그대로 붙여 넣으세요. 맨 끝 <b>strict composition guide</b> 문장은 레퍼런스를 구도 기준으로 고정하는 문장이니 지우지 마세요. 스케치 모드에서는 스케치 전용 문장(연필선·해칭·화살표·표기 재현 금지)으로 자동 전환됩니다.</p>
+    </section>
+  </main>
+
+  <aside class="pane cuts" id="paneCuts">
+    <div class="cuts-head">
+      <h2>컷 <b id="cutCount">0</b></h2>
+      <div class="cuts-actions">
+        <button id="btnAddCut" class="btn ghost sm">+ 컷</button>
+        <button id="btnSaveCut" class="btn accent sm">이 구도 저장</button>
+      </div>
+    </div>
+    <div class="sample-bar" id="sampleHead" hidden></div>
+    <div class="cut-list" id="cutList"></div>
+    <div class="cut-editor" id="cutEditor"><div class="empty">컷을 선택하세요</div></div>
+  </aside>
+</div>
+
+<nav class="mobile-nav" id="mobileNav">
+  <button data-tab="3d" class="active"><span>3D</span></button>
+  <button data-tab="plan"><span>평면도</span></button>
+  <button data-tab="cuts"><span>컷 <b id="mCutCount">0</b></span></button>
+  <button data-tab="prompt"><span>프롬프트</span></button>
+  <button data-tab="tools"><span>도구</span></button>
+</nav>
+
+<div class="boot" id="boot" hidden>
+  <div class="boot-mark">SS</div>
+  <div class="boot-sub">STORYBOARD STUDIO</div>
+  <div class="boot-bar"><i id="bootBar"></i></div>
+  <div class="boot-txt" id="bootTxt">예시 컷 준비 중…</div>
+</div>
+
+<div class="modal" id="printModal" hidden>
+  <div class="modal-head">
+    <h2>콘티 표 미리보기</h2>
+    <div class="modal-actions">
+      <span class="meta" id="printMeta"></span>
+      <button class="btn ghost" id="btnClosePrint">닫기</button>
+      <button class="btn accent" id="btnDoPrint">인쇄 / PDF 저장</button>
+    </div>
+  </div>
+  <div class="modal-body"><div id="printPreview"></div></div>
+</div>
+
+<div class="modal" id="helpModal" hidden>
+  <div class="modal-head">
+    <h2>Storyboard Studio — 사용법</h2>
+    <div class="modal-actions"><button class="btn ghost" id="btnCloseHelp">닫기</button></div>
+  </div>
+  <div class="modal-body help-body">
+    <div class="help-grid">
+      <section>
+        <h3>3D 뷰</h3>
+        <ul>
+          <li>드래그 : 카메라 회전(오빗)</li>
+          <li>세로 드래그 : 카메라 높이</li>
+          <li>휠 · 두 손가락 핀치 : 줌(거리)</li>
+          <li>오브젝트 탭 → 선택, 끌면 바닥에서 이동</li>
+          <li>왼쪽 패널에서 높이·각도·롤·조명 수치를 직접 조절</li>
+        </ul>
+      </section>
+      <section>
+        <h3>샷 프리셋 / 렌즈</h3>
+        <ul>
+          <li>ELS · LS · MLS · MS · MCU · CU · ECU 원클릭</li>
+          <li>렌즈 24 / 35 / 50 / 85 / 100mm (35mm 환산, 화각 실시간 표시)</li>
+          <li>9:16 ↔ 16:9 전환, 삼분할·세이프존 토글</li>
+        </ul>
+      </section>
+      <section>
+        <h3>컷 저장</h3>
+        <ul>
+          <li><b>이 구도 저장</b> → 1080×1920 PNG로 캡처해 썸네일 등록</li>
+          <li>썸네일 카드를 누르면 그 컷의 구도가 스테이지로 복원</li>
+          <li><b>PNG</b> 버튼으로 개별 다운로드</li>
+          <li>순서 ↑↓, 복제, 삭제, 장면·초·대사·샷 스펙 자동 기록</li>
+        </ul>
+      </section>
+      <section>
+        <h3>스케치 모드</h3>
+        <ul>
+          <li>뷰포트 위 <b>RENDER — 3D 실사 / ✏️ 스케치</b> 한 번으로 렌더 스타일만 전환합니다. 카메라·화각·좌표·포즈·스케일은 그대로입니다.</li>
+          <li>스케치 = 흰 콘티 용지 위 흑백 펜 선화 + 4단 명암 + 크로스해칭.</li>
+          <li>프롬프트 맨 끝 문장도 스케치 전용 문구로 자동 전환됩니다.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>콘티 틀 · 동선</h3>
+        <ul>
+          <li><b>콘티 틀</b> = 프레임 위 <b>SC 001 | PANEL 3</b> 머리띠(샷·렌즈·초수) + 외곽선 + 세이프존 점선.</li>
+          <li><b>동선</b> 칩으로 카메라·피사체 화살표를 넣습니다 — 줌인/줌아웃 · 팬 ←→ · 틸트 ↑↓ · 인물 이동(직선/곡선).</li>
+          <li><b>편집</b>을 켜면 화면을 끌어 위치, 끝점 손잡이로 방향·크기를 바꿉니다. 끄면 다시 3D 회전입니다.</li>
+          <li>화살표는 컷마다 저장되고 JSON에 함께 담깁니다. 3D 카메라·좌표에는 전혀 영향을 주지 않습니다.</li>
+          <li>컷 편집기에서 <b>SC 번호</b>와 <b>액션 메모</b> 표시를 컷별로 바꿀 수 있습니다.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>캡처 2종</h3>
+        <ul>
+          <li><b>⬇ AI용 PNG</b> — 글자·화살표·가이드를 모두 뺀 순수 스케치(또는 순수 3D). 파일명 <b>_sketch.png</b> / <b>_3d.png</b>. 이미지 AI 레퍼런스용.</li>
+          <li><b>⬇ 콘티 PNG</b> — SC | PANEL 틀 + 동선 화살표 + 세이프존까지 합성한 완성 콘티 패널. 파일명 <b>_conti.png</b>. 감독·클라이언트 공유용.</li>
+          <li><b>이 구도 저장</b>은 두 장을 함께 만들어 두고, 컷 목록·A4 인쇄 표에는 콘티 패널이 들어갑니다.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>프롬프트 / 인쇄</h3>
+        <ul>
+          <li>현재 샷의 영문 AI 프롬프트를 <b>10항목 표준</b>으로 실시간 생성 · 복사<br>
+            <span class="dim">점유율 · 화면 위치 · 렌즈 · 거리/높이 · 방위/롤 · 방향/시선 · 키라이트 · 공간 관계 · 크롭 · 구도 고정, 맨 끝에 레퍼런스 고정 문장(3D = 3D guide / 스케치 = sketch guide)</span></li>
+          <li><b>인쇄 / PDF</b> → A4 가로 콘티 표(프레임·샷 스펙·장면·대사·TC). 저장한 컷은 콘티 패널 그대로 들어갑니다.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>보관</h3>
+        <ul>
+          <li>브라우저에 자동 저장(localStorage)</li>
+          <li><b>JSON</b>으로 내보내기 · <b>불러오기</b>로 다른 기기에서 이어서</li>
+          <li>기본 탑재 <b>예시</b> 프로젝트는 헤더·컷 목록·인쇄 표에 <b>예시</b> 배지가 붙습니다. 프로젝트 이름을 바꾸면 내 프로젝트로 전환되어 배지가 사라집니다.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>알아 둘 제한</h3>
+        <ul>
+          <li>인물은 마네킹 대체입니다(얼굴·의상 없음).</li>
+          <li>같은 렌즈에서 9:16 → 16:9로 바꾸면 세로 화각이 좁아져 피사체가 작게 보입니다(실제 카메라와 같은 현상). 샷 프리셋을 다시 누르면 맞춰집니다.</li>
+          <li>썸네일은 720px JPEG로 저장하고, 다운로드는 원본 PNG입니다.</li>
+          <li>기본 소품은 구도와 조명 확인용 직육면체입니다.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+
+<section class="print-sheet" id="printSheet"></section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileInput" accept=".json,application/json" hidden />
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
